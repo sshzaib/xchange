@@ -15,7 +15,10 @@ export class AuthController {
   @Get("google/callback")
   @UseGuards(AuthGuard("google"))
   async googleAuthRedirect(@Req() req: any, @Res() res: any) {
-    const response = await this.authService.loginWithGoogle(req.user);
-    return res.redirect(`${process.env.CLIENT_URL!}`);
+    const tokens = await this.authService.loginWithGoogle(req.user);
+    const redirectUrl = new URL(process.env.CLIENT_URL!);
+    redirectUrl.searchParams.set('accessToken', tokens.accessToken);
+    redirectUrl.searchParams.set('refreshToken', tokens.refreshToken);
+    return res.redirect(redirectUrl.toString());
   }
 }
